@@ -1,0 +1,397 @@
+.hero {
+  height: auto;
+  min-height: 800px;
+  padding: 110px 0 120px;
+}
+
+.hero-content {
+  width: 100%;
+  max-width: none;
+  padding: 0 6%;
+}
+
+.hero-main-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 60px;
+  width: 100%;
+  margin-top: 28px;
+}
+
+.hero-text-column {
+  min-width: 0;
+  text-align: left;
+}
+
+.hero-text-column h1 {
+  font-size: clamp(56px, 7vw, 108px);
+  line-height: 0.96;
+  margin-top: 0;
+}
+
+.hero-portrait-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-self: end;
+  animation: portraitEntrance 1s ease-out both;
+}
+
+.hero-portrait-frame {
+  position: relative;
+  width: clamp(340px, 30vw, 520px);
+  aspect-ratio: 4 / 5;
+  height: auto;
+  padding: 0;
+  border: 2px solid var(--accent);
+  background: #171719;
+  overflow: hidden;
+  box-shadow:
+    0 25px 70px rgba(0, 0, 0, .55),
+    0 0 60px rgba(229, 189, 86, .12);
+}
+
+.hero-portrait-frame::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(229, 189, 86, .35);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hero-profile {
+  object-fit: cover;
+  object-position: center 20%;
+  border: 0;
+}
+
+.portrait-caption {
+  display: block;
+  margin-top: 18px;
+  width: 100%;
+  text-align: right;
+  font-family: "DM Mono", monospace;
+  font-size: 9px;
+  letter-spacing: .16em;
+  color: #c5c5c5;
+}
+
+.hero-bottom {
+  left: 6%;
+  right: 6%;
+}
+
+@keyframes portraitEntrance {
+  from { opacity: 0; transform: translateX(40px) scale(.96); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@media (max-width: 900px) {
+  .hero-content { padding: 0 5%; }
+
+  .hero-main-layout {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 30px;
+  }
+
+  .hero-portrait-frame { width: 280px; }
+
+  .hero-text-column h1 {
+    font-size: clamp(44px, 7vw, 66px);
+    white-space: normal;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero { min-height: 0; padding: 70px 0 110px; }
+
+  .hero-content { padding: 0 6%; }
+
+  .hero-main-layout {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .hero-text-column h1 {
+    font-size: clamp(43px, 11vw, 65px);
+    white-space: normal;
+  }
+
+  .hero-portrait-wrap {
+    align-items: flex-start;
+    justify-self: start;
+    width: 100%;
+  }
+
+  .hero-portrait-frame { width: min(100%, 340px); }
+
+  .portrait-caption { text-align: left; }
+}
+
+/* ============ PORTRAIT: MOTION + STYLE ============ */
+
+/* gentle floating after the entrance finishes */
+.hero-portrait-frame {
+  animation: portraitFloat 6s ease-in-out 1.2s infinite;
+  transition: border-color .5s ease, box-shadow .5s ease;
+}
+
+@keyframes portraitFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-12px); }
+}
+
+/* inner gold outline draws in on load */
+.hero-portrait-frame::after {
+  animation: outlineIn 1.2s ease-out .4s both;
+}
+
+@keyframes outlineIn {
+  from { inset: 30px; opacity: 0; }
+  to   { inset: 10px; opacity: 1; }
+}
+
+/* light sweep across the photo every few seconds */
+.hero-portrait-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, .16) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  animation: portraitShine 7s ease-in-out 2s infinite;
+}
+
+@keyframes portraitShine {
+  0%, 70% { transform: translateX(-120%); }
+  100%    { transform: translateX(120%); }
+}
+
+/* photo treatment + hover */
+.hero-profile {
+  filter: saturate(.95) contrast(1.04);
+  transition: transform 1.2s cubic-bezier(.2, .7, .2, 1), filter .6s ease;
+}
+
+.hero-portrait-frame:hover {
+  border-color: #f0cf72;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, .6),
+    0 0 90px rgba(229, 189, 86, .3);
+}
+
+.hero-portrait-frame:hover .hero-profile {
+  transform: scale(1.05);
+  filter: saturate(1.1) contrast(1.06);
+}
+
+/* caption fades in after the photo */
+.portrait-caption {
+  animation: fadeUp .8s ease 1s both;
+}
+
+/* respect the OS "reduce motion" setting, but keep hover effects */
+@media (prefers-reduced-motion: reduce) {
+  .hero-portrait-wrap,
+  .hero-portrait-frame,
+  .hero-portrait-frame::before,
+  .hero-portrait-frame::after,
+  .portrait-caption {
+    animation: none;
+  }
+}
+
+/* ============ HERO BACKGROUND: MOTION + STYLE ============ */
+
+/* slow cinematic drift + zoom, with a fade-up reveal on load */
+.hero-image {
+  filter: saturate(1.1) contrast(1.05) brightness(1);
+  will-change: transform;
+  animation:
+    heroReveal 2s ease-out both,
+    heroDrift 22s ease-in-out 0s infinite alternate;
+}
+
+@keyframes heroReveal {
+  from { filter: saturate(1.1) contrast(1.05) brightness(.35); }
+  to   { filter: saturate(1.1) contrast(1.05) brightness(1); }
+}
+
+@keyframes heroDrift {
+  0%   { transform: scale(1.04) translate3d(0, 0, 0); }
+  100% { transform: scale(1.14) translate3d(-2%, -1.5%, 0); }
+}
+
+/* warm sunlight glow in the sky that slowly pulses */
+.hero-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle at 82% 12%,
+    rgba(229, 189, 86, .24),
+    transparent 45%
+  );
+  animation: sunPulse 8s ease-in-out infinite alternate;
+}
+
+@keyframes sunPulse {
+  from { opacity: .3; }
+  to   { opacity: 1; }
+}
+
+/* golden light glint that sweeps across the solar panels */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(229, 189, 86, .12) 50%,
+    transparent 60%
+  );
+  transform: translateX(-100%);
+  animation: panelGlint 9s ease-in-out 1.5s infinite;
+}
+
+@keyframes panelGlint {
+  0%, 60% { transform: translateX(-100%); }
+  100%    { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-image,
+  .hero-overlay::before,
+  .hero::after {
+    animation: none;
+  }
+}
+
+/* ============ PROJECT CARDS: MOTION + STYLE ============ */
+
+/* cards fade up as they scroll into view (supported in modern Chrome/Edge) */
+.project-card {
+  animation: cardReveal .9s ease both;
+  animation-timeline: view();
+  animation-range: entry 0% entry 35%;
+}
+
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(50px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* slow always-on drift so every poster feels alive */
+.project-image img {
+  animation: posterDrift 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.project-card:nth-child(even) .project-image img {
+  animation-direction: alternate-reverse;
+  animation-duration: 22s;
+}
+
+@keyframes posterDrift {
+  0%   { transform: scale(1.04) translate3d(0, 0, 0); }
+  100% { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
+}
+
+/* hover: stop the drift, zoom in and brighten */
+.project-card:hover .project-image img {
+  animation-play-state: paused;
+  transform: scale(1.1);
+  filter: brightness(1) saturate(1.15);
+}
+
+/* gold light sweep across each poster on hover */
+.project-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 38%,
+    rgba(229, 189, 86, .22) 50%,
+    transparent 62%
+  );
+  transform: translateX(-120%);
+}
+
+.project-card:hover .project-image::after {
+  transform: translateX(120%);
+  transition: transform 1s ease;
+}
+
+/* gold frame that draws in on hover */
+.project-image::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border: 1px solid var(--accent);
+  opacity: 0;
+  transform: scale(.96);
+  transition: opacity .4s ease, transform .5s cubic-bezier(.2, .7, .2, 1);
+}
+
+.project-card:hover .project-image::before {
+  opacity: .9;
+  transform: scale(1);
+}
+
+/* play button gently pulses so it invites a click */
+.play-button {
+  animation: playPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes playPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(229, 189, 86, .35); }
+  50%      { box-shadow: 0 0 0 14px rgba(229, 189, 86, 0); }
+}
+
+.project-card:hover .play-button {
+  animation-play-state: paused;
+}
+
+/* text reacts on hover */
+.project-title-row h3 {
+  transition: color .3s ease, transform .4s ease;
+}
+
+.project-card:hover .project-title-row h3 {
+  color: var(--accent);
+  transform: translateX(6px);
+}
+
+.project-category {
+  transition: letter-spacing .4s ease;
+}
+
+.project-card:hover .project-category {
+  letter-spacing: .2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card,
+  .project-image img,
+  .play-button {
+    animation: none;
+  }
+}
